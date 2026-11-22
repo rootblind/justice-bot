@@ -42,23 +42,15 @@ export interface WelcomeScheme {
     imagelink: string | null
 }
 
-export interface PanelScheme extends GuildTable {
-    panelname: string,
-    roleid: Snowflake,
-    description: string
-}
-
-export interface PanelHeaders extends GuildTable {
-    panelname: string
-}
-
-export type PanelMessages = GuildMessageTable & { panelname: string }
-
 export type ReactionRoles = GuildMessageTable & { roleid: Snowflake, emoji: string }
 
 export interface ServerRoles extends GuildTable {
     roletype: string,
     role: Snowflake
+}
+
+export interface StaffRoles extends ServerRoles {
+    position: number
 }
 
 export interface PremiumKey extends GuildTable {
@@ -135,34 +127,6 @@ export interface RankRole extends GuildTable {
     role: Snowflake
 }
 
-export interface PartyBaseScheme extends GuildTable {
-    owner: Snowflake,
-    ign: string,
-    region: string,
-    gamemode: number,
-    size: number,
-    private: boolean,
-    minrank: number | null,
-    maxrank: number | null,
-    reqroles: string[] | null,
-    description: string | null,
-    hexcolor: number | null,
-}
-
-export interface PartyHistory extends PartyBaseScheme {
-    timestamp: Snowflake
-}
-
-export interface PartyDraft extends PartyBaseScheme {
-    slot: number,
-    draftname: string,
-}
-
-export interface PartyRoom extends PartyHistory {
-    channel: Snowflake,
-    message: Snowflake,
-}
-
 export interface BlockSystem extends GuildTable {
     blocker: Snowflake,
     blocked: Snowflake
@@ -201,10 +165,6 @@ export interface OpenTicketTable extends GuildTable {
     timestamp: string
 }
 
-export interface StaffRoles extends ServerRoles {
-    position: number
-}
-
 export interface StaffStrike extends GuildTable {
     striked: Snowflake,
     striker: Snowflake,
@@ -214,7 +174,7 @@ export interface StaffStrike extends GuildTable {
 
 export interface StrikeRule extends GuildTable {
     strikecount: number,
-    punishment: string
+    punishment: "kick" | "demote"
 }
 
 export interface CustomReact extends GuildTable {

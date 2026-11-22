@@ -72,7 +72,7 @@ async function panel_subcommand(
         const embed = EmbedBuilder.from(embedHeader);
         if (role) {
             const colorsString =
-                `${role.colors.primaryColor}${role.colors.secondaryColor ? ` - ${role.colors.secondaryColor}` : ""}`;
+                `${role.colors.primaryColor.toString(16)}${role.colors.secondaryColor ? ` - ${role.colors.secondaryColor.toString(16)}` : ""}`;
 
             embed.addFields(
                 {
@@ -264,7 +264,7 @@ async function panel_subcommand(
                 }
                 case "edit-button": {
                     const modalId = `role-edit-modal-${crypto.randomUUID()}`;
-                    const modal = role_create_modal(false, modalId);
+                    const modal = role_create_modal(true, modalId);
                     await buttonInteraction.showModal(modal);
                     try {
                         const submit = await buttonInteraction.awaitModalSubmit({
@@ -419,30 +419,16 @@ async function invite_subcommand(
         return;
     }
 
+    if (targetMember.roles.cache.has(customRole.id)) {
+        await interaction.reply({
+            embeds: [
+                embed_message("Red", `${targetMember} already has your role.`)
+            ],
+            flags: MessageFlags.Ephemeral
+        });
+        return;
+    }
 
-    // THE FOLLOWING COMMENT IS NOT CURRENTLY VALID
-    // currently inviting someone to share the role with limits the invited user to a single such role
-    // so at most a member can have their own custom role and an additional one from accepting 
-    // someone else's invitation
-    /** 
-        const notOwnedCustomRoleIds = new Set(
-            await PremiumSystemRepo.getGuildRolesNotOwnedByMember(
-                guild.id,
-                targetMember.id
-            )
-        );
-        AT MEMBERS REQUEST, the limit has been temporarely removed
-        const hasCommonRoles = targetMember.roles.cache.some(role => notOwnedCustomRoleIds.has(role.id));
-        if (hasCommonRoles) {
-            await interaction.reply({
-                embeds: [
-                    embed_message("Red", `You can not invite ${targetMember} as they already share a custom role.`)
-                ],
-                flags: MessageFlags.Ephemeral
-            });
-            return;
-        }
-        **/
     const inviteCooldown = PremiumSystemRepo.getInviteCooldown(member.id, targetMember.id);
     const nowTimestamp = timestampNow();
     if (inviteCooldown && nowTimestamp < inviteCooldown) {
@@ -519,26 +505,6 @@ async function invite_subcommand(
                 return;
             }
             const buttonMember = buttonInteraction.member as GuildMember;
-            // to avoid abuse from multiple parallel menus open at a time, the roles must be checked again
-
-            /*
-            const alreadyHasRole = buttonMember.roles.cache.some(r => notOwnedCustomRoleIds.has(r.id));
-            if (alreadyHasRole) {
-                await buttonInteraction.reply({
-                    embeds: [
-                        embed_message("Red", "Durng this session you accepted another invite.")
-                    ],
-                    flags: MessageFlags.Ephemeral
-                });
-                try {
-                    await reply.edit({
-                        embeds: [embed_message("Red", "The invite couldn't be accepted.")]
-                    });
-                } catch {  }
-                (await collector).stop();
-                return;
-            }
-            */
 
             if (buttonInteraction.customId === "accept-button") {
                 try {

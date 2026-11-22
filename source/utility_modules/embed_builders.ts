@@ -1183,7 +1183,7 @@ export function embed_role_details(
     title?: string,
     color: ColorResolvable = "Green"
 ): EmbedBuilder {
-    const colorsString = `${role.colors.primaryColor}${role.colors.secondaryColor ? ` - ${role.colors.secondaryColor}` : ""}`;
+    const colorsString = `${role.colors.primaryColor.toString(16)}${role.colors.secondaryColor ? ` - ${role.colors.secondaryColor.toString(16)}` : ""}`;
     const embed = new EmbedBuilder()
         .setColor(color)
         .setFields(

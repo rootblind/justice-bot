@@ -52,6 +52,7 @@ import { regexClassifier } from "./regex_classifier.js";
 import ServerLogsIgnoreRepo from "../Repositories/serverlogsignore.js";
 import { embed_interaction_expired } from "./embed_builders.js";
 import PremiumSystemRepo from "../Repositories/premiumsystem.js";
+import { getClient } from "../client_provider.js";
 
 /**
  * 
@@ -1021,4 +1022,26 @@ export function discord_image_validator(file: Attachment, max_size: number): boo
     if (!file.contentType?.includes("image")) return false;
     if (file.size >= max_size) return false;
     return true;
+}
+
+/**
+ * 
+ * @param role The targeted role
+ * @param member The guild member executing a command
+ * @param botMember The client as a member of the guild
+ * @returns True if the role is valid for being targeted.
+ */
+export function isRoleTargetable(role: Role, member: GuildMember, botMember: GuildMember): boolean {
+    const client = getClient();
+    if (botMember.id !== client.user!.id) {
+        throw new Error("isRoleTargetable expects the botMember parameter to be the GuildMember object of this client.");
+    }
+    const guild = role.guild;
+
+    return (
+        role.id !== guild.roles.everyone.id &&
+        !role.managed &&
+        role.position < member.roles.highest.position &&
+        role.position < botMember.roles.highest.position
+    )
 }

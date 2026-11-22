@@ -204,6 +204,7 @@ const timeoutCommand: ChatCommand = {
                     await interaction.editReply({
                         embeds: [embed_message("Red", "The member is not currently in timeout.")]
                     });
+                    return;
                 }
 
                 // set the timeout to null to remove it

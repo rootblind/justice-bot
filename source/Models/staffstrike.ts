@@ -1,11 +1,9 @@
-import type { Result } from "pg";
-
 import database from '../Config/database.js';
 import type { StaffStrike } from "../Interfaces/database_types.js";
 
-export default async function StaffStrike(): Promise<Result<StaffStrike>> {
-    try{
-        const result: Result<StaffStrike> = await database.query(
+export default async function StaffStrike(): Promise<void> {
+    try {
+        await database.query(
             `CREATE TABLE IF NOT EXISTS staffstrike(
                 id SERIAL PRIMARY KEY,
                 guild BIGINT NOT NULL,
@@ -15,9 +13,17 @@ export default async function StaffStrike(): Promise<Result<StaffStrike>> {
                 expires BIGINT NOT NULL
             )`
         );
-        
-        return result;
-    } catch(error) {
+
+        await database.query(
+            `CREATE TABLE IF NOT EXISTS strikerule(
+                id SERIAL PRIMARY KEY,
+                guild BIGINT NOT NULL,
+                strikecount INT NOT NULL,
+                punishment TEXT NOT NULL,
+                CONSTRAINT strikerule_guild_strikecount UNIQUE (guild, strikecount)
+            )`
+        );
+    } catch (error) {
         console.error(error);
         throw error;
     }

@@ -490,6 +490,16 @@ export function duration_timestamp(durationString: string): number | null {
  * 
  * @param durationString durationRegex compatible string ex: "3h"
  * @returns Duration in seconds or null if the string given is invalid.
+ * 
+ * m-inute
+ * 
+ * h-our
+ * 
+ * d-ay
+ * 
+ * w-eek
+ * 
+ * y-ear
  */
 export function duration_to_seconds(durationString: string): number | null {
     const match = durationString.match(durationRegex);

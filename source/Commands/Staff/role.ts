@@ -81,7 +81,8 @@ const roleCommand: ChatCommand = {
             role &&
             (botMember.roles.highest.position <= role.position ||
                 member.roles.highest.position <= role.position ||
-                role.managed)
+                role.managed ||
+                role.id === guild.roles.everyone.id)
         ) {
             await interaction.reply({
                 embeds: [
