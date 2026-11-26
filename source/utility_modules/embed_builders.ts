@@ -222,6 +222,16 @@ export function embed_channel_event(
         })
         .setColor(color)
         .setDescription(`${user.username} ${channelEvent} **${channel} ${channelType}** channel.`)
+        .addFields(
+            {
+                name: "Channel Name",
+                value: channel.name
+            },
+            {
+                name: "Channel ID",
+                value: channel.id
+            }
+        )
         .setTimestamp()
         .setFooter({ text: `Executed by: ${user.id}` });
 }

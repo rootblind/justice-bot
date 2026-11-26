@@ -10,6 +10,20 @@ const avatarCommand: ChatCommand = {
             option.setName('member')
                 .setDescription('The member you want to take a look at.')
         )
+        .addStringOption(option =>
+            option.setName("profile")
+                .setDescription("Whether to display the global or server avatar.")
+                .addChoices(
+                    {
+                        name: "Server",
+                        value: "server"
+                    },
+                    {
+                        name: "Global",
+                        value: "global"
+                    }
+                )
+        )
         .toJSON(),
     metadata: {
         cooldown: 5,
@@ -22,6 +36,7 @@ const avatarCommand: ChatCommand = {
         const guild = interaction.guild as Guild;
         const interactionUser = interaction.user;
         const user = interaction.options.getUser('member') ?? interactionUser;
+        const profile = interaction.options.getString("profile") ?? "server";
         const member: GuildMember | null = await fetchGuildMember(guild, user.id);
         if (member === null) {
             await interaction.reply({
@@ -35,16 +50,25 @@ const avatarCommand: ChatCommand = {
             return;
         }
 
+        const avatarEmbed = new EmbedBuilder()
+            .setColor("Random")
+            .setFooter({ text: `Requested by ${interaction.user.username}.` });
 
-        await interaction.reply({
-            embeds: [
-                new EmbedBuilder()
-                    .setColor("Random")
-                    .setAuthor({ name: `${member.displayName}'s avatar`, iconURL: member.displayAvatarURL({ extension: 'png' }) })
-                    .setImage(member.displayAvatarURL({ extension: 'png', size: 1024 }))
-                    .setFooter({ text: `Requested by ${interaction.user.username}.` })
-            ]
-        });
+
+        if (profile === "global") {
+            avatarEmbed
+                .setAuthor({
+                    name: `${member.user.username}'s avatar`,
+                    iconURL: member.user.displayAvatarURL({ extension: 'png' })
+                })
+                .setImage(member.user.displayAvatarURL({ extension: 'png', size: 1024 }))
+        } else {
+            avatarEmbed
+                .setAuthor({ name: `${member.displayName}'s avatar`, iconURL: member.displayAvatarURL({ extension: 'png' }) })
+                .setImage(member.displayAvatarURL({ extension: 'png', size: 1024 }))
+        }
+
+        await interaction.reply({ embeds: [avatarEmbed] });
     }
 }
 
